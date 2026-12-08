@@ -20,6 +20,7 @@ public class PlayerJump : MonoBehaviour
 
     void Update()
     {
+        if (!PressAnyKeyToStart.HasStarted) return;
         // only in the frame Space / South button goes down
         if (!jumpAction.WasPressedThisFrame()) return;
         if (!IsGrounded()) return; // no jumping in the air

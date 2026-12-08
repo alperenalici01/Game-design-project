@@ -31,7 +31,9 @@ public class LevelManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        Time.timeScale = 1f;   // a fresh round always starts with time running
+        Time.timeScale = 0f;
+        if (GetComponent<PressAnyKeyToStart>() == null)
+            gameObject.AddComponent<PressAnyKeyToStart>();
     }
 
     void Start()
@@ -49,6 +51,7 @@ public class LevelManager : MonoBehaviour
 
     void Update()
     {
+        if (!PressAnyKeyToStart.HasStarted) return;
         if (over) return;   // ended: nothing changes any more
 
         // count down, but never below zero

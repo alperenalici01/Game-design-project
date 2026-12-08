@@ -121,6 +121,7 @@ public static class BuildAlperenScene
 
         GameObject managerObject = new GameObject("Level Manager");
         LevelManager manager = managerObject.AddComponent<LevelManager>();
+        managerObject.AddComponent<PressAnyKeyToStart>();
         SerializedObject managerData = new SerializedObject(manager);
         managerData.FindProperty("player").objectReferenceValue = playerBody;
         managerData.FindProperty("coinsParent").objectReferenceValue = coins;

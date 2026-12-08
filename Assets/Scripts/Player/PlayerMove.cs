@@ -26,6 +26,7 @@ public class PlayerMove : MonoBehaviour
 
     void Update()
     {
+        if (!PressAnyKeyToStart.HasStarted) return;
         Vector2 input = moveAction.ReadValue<Vector2>();
 
         // W = away from the camera, D = to the camera's right (flat on the ground)
@@ -36,6 +37,7 @@ public class PlayerMove : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!PressAnyKeyToStart.HasStarted) return;
         Vector3 wanted = direction * maxSpeed;
         Vector3 v = rb.linearVelocity;
         Vector3 flat = new Vector3(v.x, 0f, v.z);
