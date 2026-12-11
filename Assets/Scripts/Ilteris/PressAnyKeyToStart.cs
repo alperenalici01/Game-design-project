@@ -108,7 +108,7 @@ public class PressAnyKeyToStart : MonoBehaviour
         title.fontSize = 54f;
         title.alignment = TextAlignmentOptions.Center;
         title.color = Color.white;
-        title.enableWordWrapping = true;
+        title.textWrappingMode = TextWrappingModes.Normal;
 
         return panel;
     }
