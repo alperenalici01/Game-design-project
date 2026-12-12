@@ -9,7 +9,7 @@ public class DeliveryZone : MonoBehaviour
     {
         if (round == null)
         {
-            round = FindFirstObjectByType<Round>();
+            round = FindAnyObjectByType<Round>();
         }
     }
 
