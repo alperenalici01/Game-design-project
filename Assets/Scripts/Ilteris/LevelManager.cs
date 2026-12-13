@@ -20,6 +20,10 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private TMP_Text timeText;       // top-centre
     [SerializeField] private LevelEndScreen endScreen; // the panel on the Canvas
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource coinSoundSource; // leave empty for silence
+    [SerializeField] private AudioClip coinSoundClip;     // the pickup sound
+
     private Vector3 startPosition;
     private Quaternion startRotation;
     private CoinPickup[] allCoins;
@@ -66,6 +70,12 @@ public class LevelManager : MonoBehaviour
     {
         if (over) return;
         coins++;
+
+        // play the pickup sound, but only if a scene has set one up
+        if (coinSoundSource != null && coinSoundClip != null)
+        {
+            coinSoundSource.PlayOneShot(coinSoundClip);
+        }
     }
 
     // spikes, bees, the fall zone and enemies call this
