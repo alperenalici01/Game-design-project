@@ -2,28 +2,39 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+[RequireComponent(typeof(AudioSource))]   // new: the pad needs a speaker on itself
 public class jJumppad : MonoBehaviour
 {
     [FormerlySerializedAs("jumpForce")]
-    [SerializeField] private float launchSpeed = 12f; 
+    [SerializeField] private float launchSpeed = 12f;
     [SerializeField] private float cooldown = 0.5f;
     [SerializeField] private bool usePadUp = true;
     [SerializeField] private bool preserveHorizontalVelocity = true;
 
-    [SerializeField] private float normalMass = 1f;          
-    [SerializeField] private float reductionPerMass = 0.2f;  
-    [SerializeField] private float minMultiplier = 0.6f;      
+    [SerializeField] private float normalMass = 1f;
+    [SerializeField] private float reductionPerMass = 0.2f;
+    [SerializeField] private float minMultiplier = 0.6f;
+
+    // new: a "boing" sound when the pad launches
+    [SerializeField] private AudioClip launchSound;
+    [SerializeField, Range(0f, 1f)] private float launchVolume = 1f;
+
+    private AudioSource speaker;   // new: on this same object
 
     private readonly HashSet<Collider> contacts = new HashSet<Collider>();
     private float nextLaunchAt;
 
-    
+    private void Start()
+    {
+        speaker = GetComponent<AudioSource>();
+        speaker.playOnAwake = false;
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
         TryLaunch(collision.collider);
     }
 
-    
     private void OnTriggerEnter(Collider other)
     {
         contacts.Add(other);
@@ -32,7 +43,6 @@ public class jJumppad : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
-        
         if (contacts.Add(other))
         {
             TryLaunch(other);
@@ -49,7 +59,6 @@ public class jJumppad : MonoBehaviour
         if (other == null) return;
         if (Time.time < nextLaunchAt) return;
 
-        
         Rigidbody rb = other.attachedRigidbody;
         if (rb == null || rb.isKinematic) return;
 
@@ -62,13 +71,12 @@ public class jJumppad : MonoBehaviour
             ? Vector3.ProjectOnPlane(currentVelocity, up)
             : Vector3.zero;
 
-        
         float effectiveMass = rb.mass;
         JP_Special_Carry special = rb.GetComponent<JP_Special_Carry>();
         if (special != null)
         {
             float stacked = special.StackedMass(normalMass);
-            if (stacked >= 0f) effectiveMass = stacked; 
+            if (stacked >= 0f) effectiveMass = stacked;
         }
 
         float extraMass = Mathf.Max(0f, effectiveMass - normalMass);
@@ -76,7 +84,13 @@ public class jJumppad : MonoBehaviour
 
         Debug.Log("player mass: " + effectiveMass + " | çarpan: " + multiplier);
 
-        rb.linearVelocity = horizontalVelocity + up * launchSpeed * multiplier;
+        SetVelocity(rb, horizontalVelocity + up * launchSpeed * multiplier);
+
+        // new: celebrate the launch
+        if (launchSound != null)
+        {
+            speaker.PlayOneShot(launchSound, launchVolume);
+        }
 
         nextLaunchAt = Time.time + cooldown;
     }
@@ -90,7 +104,6 @@ public class jJumppad : MonoBehaviour
             return true;
         }
 
-        
         return other.GetComponentInParent<PlayerMove>() != null
             || other.GetComponentInParent<PlayerJump>() != null;
     }
