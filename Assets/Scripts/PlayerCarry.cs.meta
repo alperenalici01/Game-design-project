@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: 8f05bb72ea1fbec4e955f41db7e8ea90
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - carryPoint: {instanceID: 0}
+  - pickupSound: {fileID: 8300000, guid: 7431f7883e90ea84c9e54a1e247068c6, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

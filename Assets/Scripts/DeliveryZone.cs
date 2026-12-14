@@ -4,48 +4,37 @@ public class DeliveryZone : MonoBehaviour
 {
     // the Round keeps the score now
     [SerializeField] private Round round;
-
-    [Header("Audio")]
+    // new: a sound, a burst of particles, a rising "+3"
     [SerializeField] private AudioClip deliverSound;
+    [SerializeField] private ParticleSystem burstPrefab;
+    [SerializeField] private Popup popupPrefab;
 
-    private AudioSource speaker;
+    private AudioSource speaker;  // new: on this same object
 
-    private void Awake()
+    void Start()
     {
-        if (round == null)
-        {
-            round = FindAnyObjectByType<Round>();
-        }
-
         speaker = GetComponent<AudioSource>();
     }
 
     void OnTriggerEnter(Collider other)
     {
         // Who? the courier, carrying cargo
-        PlayerCarry carry = other.GetComponentInParent<PlayerCarry>();
-        if (carry == null || !carry.IsCarrying()) return;
+        PlayerCarry carry = other.GetComponent<PlayerCarry>();
+        if (carry == null) return;
+        if (!carry.IsCarrying()) return;
 
-        // Act: take the cargo, pay its points, remove it
+        // Act: take the cargo, pay its points
         Cargo cargo = carry.HandOver();
-        if (cargo == null) return;
+        int points = cargo.Points();
+        round.AddPoints(points);
 
-        if (round == null)
-        {
-            Debug.LogWarning("DeliveryZone: No Round reference assigned in scene.", this);
-            return;
-        }
+        // new: celebrate where the cargo is
+        Vector3 spot = cargo.transform.position;
+        speaker.PlayOneShot(deliverSound);
+        Instantiate(burstPrefab, spot, Quaternion.identity);
+        Popup popup = Instantiate(popupPrefab, spot, Quaternion.identity);
+        popup.Show("+" + points);
 
-        round.AddPoints(cargo.Points());
-
-        if (speaker != null && deliverSound != null)
-        {
-            speaker.PlayOneShot(deliverSound);
-        }
-
-        if (cargo.gameObject != null)
-        {
-            Destroy(cargo.gameObject);
-        }
+        Destroy(cargo.gameObject);
     }
 }
