@@ -70,6 +70,7 @@ public class LevelManager : MonoBehaviour
     {
         if (over) return;
         coins++;
+        SfxPlayer_Ilteris.Instance.PlayPickup();
 
         // play the pickup sound, but only if a scene has set one up
         if (coinSoundSource != null && coinSoundClip != null)
@@ -81,13 +82,16 @@ public class LevelManager : MonoBehaviour
     // spikes, bees, the fall zone and enemies call this
     public void Restart()
     {
-        if (over) return;   // no dying after the end
+        if (over) return;
+        // no dying after the end
+        SfxPlayer_Ilteris.Instance.PlayHit();
         ResetLevel();
     }
 
     // the flag calls this
     public void Win()
     {
+        SfxPlayer_Ilteris.Instance.PlayDeliver();
         EndRound("You made it!", true);
     }
 
