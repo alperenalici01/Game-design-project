@@ -7,6 +7,7 @@ public class MertcanCoinCounter : MonoBehaviour
 {
     [SerializeField] private UnityEngine.UI.Text coinCounter;
     [SerializeField] private RectTransform coinIcon;
+    [SerializeField] private SfxPlayer_Ilteris coinSounds;
     private Rigidbody playerBody;
     private MertcanLevelCompletion completion;
     public int TotalCoins { get; private set; }
@@ -40,6 +41,7 @@ public class MertcanCoinCounter : MonoBehaviour
     {
         CollectedCoins++;
         Refresh();
+        if (coinSounds != null) coinSounds.PlayPickup();
     }
 
     private void Refresh()
