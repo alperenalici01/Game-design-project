@@ -31,6 +31,15 @@ public class LevelManager : MonoBehaviour
     private int coins;
     private float timeLeft;
     private bool over;   // true once the round has ended
+    private bool hasCheckpoint;   // a checkpoint flag was reached: keep coins and clock on restart
+
+    // a checkpoint flag calls this: from now on the player restarts here
+    public void SetCheckpoint(Vector3 position, Quaternion rotation)
+    {
+        startPosition = position;
+        startRotation = rotation;
+        hasCheckpoint = true;
+    }
 
     void Awake()
     {
@@ -118,6 +127,9 @@ public class LevelManager : MonoBehaviour
         player.position = startPosition;
         player.rotation = startRotation;
         player.transform.SetPositionAndRotation(startPosition, startRotation);
+
+        // after a checkpoint the collected coins, stomped enemies and the clock stay as they are
+        if (hasCheckpoint) return;
 
         // every coin and every stomped enemy comes back
         coins = 0;
