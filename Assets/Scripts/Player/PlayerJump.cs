@@ -21,6 +21,8 @@ public class PlayerJump : MonoBehaviour
     void Update()
     {
         if (!PressAnyKeyToStart.HasStarted) return;
+        // paused (tutorial card, Esc menu, round over): no jumping
+        if (Time.timeScale == 0f) return;
         // only in the frame Space / South button goes down
         if (!jumpAction.WasPressedThisFrame()) return;
         if (!IsGrounded()) return; // no jumping in the air

@@ -8,14 +8,40 @@ public class PressAnyKeyToStart : MonoBehaviour
     public static bool HasStarted { get; private set; }
 
     [SerializeField] private GameObject startPanel;
+    // true: the start screen appears only when the game first opens, not after Play again / reloads
+    [SerializeField] private bool showOnlyOnce = false;
+
+    private static bool startedOnce;
+
+    // a fresh Play in the editor shows the start screen again (also without domain reload)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession()
+    {
+        startedOnce = false;
+    }
 
     void Awake()
     {
+        if (showOnlyOnce && startedOnce)
+        {
+            HasStarted = true;
+            if (startPanel != null)
+                startPanel.SetActive(false);
+            return;
+        }
+
         HasStarted = false;
         Time.timeScale = 0f;
 
         if (startPanel == null)
             startPanel = CreateStartPanel();
+    }
+
+    void Start()
+    {
+        // the LevelManager stops time in its Awake: run again if we skip the start screen
+        if (HasStarted)
+            Time.timeScale = 1f;
     }
 
     void Update()
@@ -25,6 +51,7 @@ public class PressAnyKeyToStart : MonoBehaviour
 
         if (WasAnyKeyPressed())
         {
+            startedOnce = true;
             HasStarted = true;
             Time.timeScale = 1f;
             if (startPanel != null)
