@@ -2,38 +2,55 @@ using UnityEngine;
 
 public class DeliveryZone : MonoBehaviour
 {
-    // the Round keeps the score now
     [SerializeField] private Round round;
-    // new: a sound, a burst of particles, a rising "+3"
     [SerializeField] private AudioClip deliverSound;
     [SerializeField] private ParticleSystem burstPrefab;
     [SerializeField] private Popup popupPrefab;
 
-    private AudioSource speaker;  // new: on this same object
+    private AudioSource speaker;
 
-    void Start()
+    void Awake()
     {
         speaker = GetComponent<AudioSource>();
+        if (round == null)
+            round = FindFirstObjectByType<Round>();
     }
 
     void OnTriggerEnter(Collider other)
     {
-        // Who? the courier, carrying cargo
-        PlayerCarry carry = other.GetComponent<PlayerCarry>();
-        if (carry == null) return;
-        if (!carry.IsCarrying()) return;
+        Debug.Log($"[DeliveryZone] Enter: {other.name}");
 
-        // Act: take the cargo, pay its points
+        PlayerCarry carry = other.GetComponentInParent<PlayerCarry>();
+        if (carry == null || !carry.IsCarrying()) return;
+
         Cargo cargo = carry.HandOver();
-        int points = cargo.Points();
-        round.AddPoints(points);
+        if (cargo == null) return;
 
-        // new: celebrate where the cargo is
+        int points = cargo.Points();
         Vector3 spot = cargo.transform.position;
-        speaker.PlayOneShot(deliverSound);
-        Instantiate(burstPrefab, spot, Quaternion.identity);
-        Popup popup = Instantiate(popupPrefab, spot, Quaternion.identity);
-        popup.Show("+" + points);
+
+        if (round != null)
+            round.AddPoints(points);
+
+        if (LevelManager_Zafer.Instance != null)
+        {
+            LevelManager_Zafer.Instance.AddCoin();
+        }
+        else
+            Debug.LogWarning("[DeliveryZone] Round referansı eksik.", this);
+
+        if (speaker != null && deliverSound != null)
+            speaker.PlayOneShot(deliverSound);
+
+        if (burstPrefab != null)
+            Instantiate(burstPrefab, spot, Quaternion.identity);
+
+        if (popupPrefab != null)
+        {
+            Popup popup = Instantiate(popupPrefab, spot, Quaternion.identity);
+            if (popup != null)
+                popup.Show("+" + points);
+        }
 
         Destroy(cargo.gameObject);
     }
