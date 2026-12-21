@@ -21,8 +21,13 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private LevelEndScreen endScreen; // the panel on the Canvas
 
     [Header("Audio")]
-    [SerializeField] private AudioSource coinSoundSource; // leave empty for silence
-    [SerializeField] private AudioClip coinSoundClip;     // the pickup sound
+    [SerializeField] private AudioSource coinSoundSource;  // leave empty for silence
+    [SerializeField] private AudioClip coinSoundClip;      // the pickup sound
+    [SerializeField] private AudioSource hitSoundSource;   // getting hit by an enemy or hazard
+    [SerializeField] private AudioClip hitSoundClip;       // the hit sound
+    [SerializeField] private AudioSource roundOverSource;  // played once when the round ends
+    [SerializeField] private AudioClip roundOverClip;      // the round over jingle
+    [SerializeField] private AudioSource musicSource;      // loops during the round (clip on the source)
 
     private Vector3 startPosition;
     private Quaternion startRotation;
@@ -65,6 +70,13 @@ public class LevelManager : MonoBehaviour
     void Update()
     {
         if (!PressAnyKeyToStart.HasStarted) return;
+
+        // the level music starts when the round begins and keeps looping
+        if (!over && musicSource != null && musicSource.clip != null && !musicSource.isPlaying)
+        {
+            musicSource.Play();
+        }
+
         if (over) return;   // ended: nothing changes any more
 
         // count down, but never below zero
@@ -96,6 +108,13 @@ public class LevelManager : MonoBehaviour
         if (over) return;
         // no dying after the end
         if (SfxPlayer_Ilteris.Instance != null) SfxPlayer_Ilteris.Instance.PlayHit();
+
+        // play the hit sound, if this scene has set one up
+        if (hitSoundSource != null && hitSoundClip != null)
+        {
+            hitSoundSource.PlayOneShot(hitSoundClip);
+        }
+
         ResetLevel();
     }
 
@@ -111,6 +130,13 @@ public class LevelManager : MonoBehaviour
         if (over) return;   // don't end it twice
         over = true;
         Time.timeScale = 0f;   // stop the world
+
+        // the round is over: the level music stops and the jingle takes over
+        if (musicSource != null) musicSource.Stop();
+        if (roundOverSource != null && roundOverClip != null)
+        {
+            roundOverSource.PlayOneShot(roundOverClip);
+        }
 
         // coins give points; reaching the flag adds the seconds still left
         int score = coins * pointsPerCoin;

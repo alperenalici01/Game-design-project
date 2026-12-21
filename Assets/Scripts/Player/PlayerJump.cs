@@ -7,6 +7,10 @@ public class PlayerJump : MonoBehaviour
     // which layers count as ground: set it to Ground!
     [SerializeField] private LayerMask groundLayers;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource jumpSoundSource; // leave empty for silence
+    [SerializeField] private AudioClip jumpSoundClip;     // the jump sound
+
     private Rigidbody rb;
     private InputAction jumpAction;
     private PlayerAnimator anim; // new: shows the jump
@@ -29,6 +33,9 @@ public class PlayerJump : MonoBehaviour
 
         // one short kick upwards
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        // sound for the jump, if this scene has set one up
+        if (jumpSoundSource != null && jumpSoundClip != null)
+            jumpSoundSource.PlayOneShot(jumpSoundClip);
         // new: and the body shows it
         if (anim != null) anim.Jumped();
     }
