@@ -19,7 +19,11 @@ public class jJumppad : MonoBehaviour
     [SerializeField] private AudioClip launchSound;
     [SerializeField, Range(0f, 1f)] private float launchVolume = 1f;
 
-    private AudioSource speaker;   // new: on this same object
+    // new: a small blue flash when the pad launches
+    [SerializeField] private ParticleSystem flashPrefab;
+    [SerializeField] private float flashHeight = 0.1f;   // pad yüzeyinin biraz üstü
+
+    private AudioSource speaker;   // on this same object
 
     private readonly HashSet<Collider> contacts = new HashSet<Collider>();
     private float nextLaunchAt;
@@ -86,10 +90,20 @@ public class jJumppad : MonoBehaviour
 
         SetVelocity(rb, horizontalVelocity + up * launchSpeed * multiplier);
 
-        // new: celebrate the launch
+        // celebrate the launch: sound + flash
         if (launchSound != null)
         {
             speaker.PlayOneShot(launchSound, launchVolume);
+        }
+
+        if (flashPrefab != null)
+        {
+            Vector3 spot = transform.position + up * flashHeight;
+            ParticleSystem flash = Instantiate(flashPrefab, spot, Quaternion.LookRotation(up));
+            flash.Play();
+
+            var main = flash.main;
+            Destroy(flash.gameObject, main.duration + main.startLifetime.constantMax);
         }
 
         nextLaunchAt = Time.time + cooldown;
