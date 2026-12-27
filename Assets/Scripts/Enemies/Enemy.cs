@@ -37,7 +37,8 @@ public class Enemy : MonoBehaviour
     {
         // how far away are you - and does it want you?
         float distance = Vector3.Distance(transform.position, player.position);
-        bool wants = carry == null || carry.IsCarrying();
+        // Yeni hali (her zaman kovalar):
+        bool wants = true;
 
         // Patrol -> Chase: it wants you, and you are close
         if (!chasing && wants && distance < sightRange) chasing = true;
