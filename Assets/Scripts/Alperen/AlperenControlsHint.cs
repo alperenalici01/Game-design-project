@@ -1,9 +1,12 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 
 // the W A S D / SPACE panel on the left: every key turns green once you press it,
-// and when all of them are green the panel fades away (and stays away after Play again)
+// and when all of them are green the panel fades away (and stays away after Play again).
+// The caps show the keys chosen in Settings > Controls.
 [RequireComponent(typeof(CanvasGroup))]
 public class AlperenControlsHint : MonoBehaviour
 {
@@ -28,10 +31,42 @@ public class AlperenControlsHint : MonoBehaviour
         finishedThisSession = false;
     }
 
+    private ButtonControl upKey, leftKey, downKey, rightKey, jumpKey;
+
     void Awake()
     {
         group = GetComponent<CanvasGroup>();
         if (finishedThisSession) gameObject.SetActive(false);
+    }
+
+    void OnEnable()
+    {
+        upKey = Bound(keyW, "Move", "up");
+        leftKey = Bound(keyA, "Move", "left");
+        downKey = Bound(keyS, "Move", "down");
+        rightKey = Bound(keyD, "Move", "right");
+        jumpKey = Bound(keySpace, "Jump", "");
+    }
+
+    // the key the player uses now, and its name on the cap
+    private static ButtonControl Bound(Image cap, string action, string part)
+    {
+        TMP_Text label = cap != null ? cap.GetComponentInChildren<TMP_Text>(true) : null;
+        if (label != null)
+        {
+            // long names ("LEFT SHIFT") shrink to fit the cap
+            if (!label.enableAutoSizing) label.fontSizeMax = label.fontSize;   // never bigger than the cap's own size
+            label.fontSizeMin = 12f;
+            label.enableAutoSizing = true;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.text = "<b>" + GameSettings.KeyName(action, part) + "</b>";
+        }
+        return GameSettings.KeyControl(action, part);
+    }
+
+    private static bool Held(ButtonControl key)
+    {
+        return key != null && key.isPressed;
     }
 
     void Update()
@@ -49,11 +84,11 @@ public class AlperenControlsHint : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        Mark(ref w, keyW, keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed);
-        Mark(ref a, keyA, keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed);
-        Mark(ref s, keyS, keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed);
-        Mark(ref d, keyD, keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed);
-        Mark(ref space, keySpace, keyboard.spaceKey.isPressed);
+        Mark(ref w, keyW, Held(upKey) || keyboard.upArrowKey.isPressed);
+        Mark(ref a, keyA, Held(leftKey) || keyboard.leftArrowKey.isPressed);
+        Mark(ref s, keyS, Held(downKey) || keyboard.downArrowKey.isPressed);
+        Mark(ref d, keyD, Held(rightKey) || keyboard.rightArrowKey.isPressed);
+        Mark(ref space, keySpace, Held(jumpKey));
 
         if (w && a && s && d && space)
         {
