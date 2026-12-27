@@ -26,6 +26,9 @@ MonoBehaviour:
     m_path: Assets/Scenes/alperen scene.unity
     m_guid: 2e2ae60b182fec3418acc11a2e98868d
   - m_enabled: 1
+    m_path: "Assets/Scenes/Yi\u011FitAhmetKara_Scene1.unity"
+    m_guid: c6efcd1d44e4a904781ad63de4ba856d
+  - m_enabled: 1
     m_path: Assets/Scenes/Ahmet.unity
     m_guid: 381b14a4de7adf243a629c51db08e980
   - m_enabled: 1
@@ -35,11 +38,11 @@ MonoBehaviour:
     m_path: Assets/Scenes/Level_Tunahan.unity
     m_guid: 08c2fd95530027544b9a200d0ce6cc69
   - m_enabled: 1
-    m_path: Assets/Scenes/Mertcan.unity
-    m_guid: fe5fc0715998b344191c4b42852aa37d
-  - m_enabled: 1
     m_path: Assets/Scenes/MeteScene.unity
     m_guid: 45ac8949dcd6ee941889928763ca66bd
+  - m_enabled: 1
+    m_path: Assets/Scenes/Mertcan.unity
+    m_guid: fe5fc0715998b344191c4b42852aa37d
   - m_enabled: 1
     m_path: Assets/Scenes/Scene_Zafer.unity
     m_guid: fe44b2c3adc564748aa3aaabef4da49e
