@@ -12,6 +12,7 @@ public class MertcanLevelCompletion : MonoBehaviour
     [SerializeField] private MertcanCoinCounter coins;
     [SerializeField] private MertcanVictoryScreen victoryScreen;
     [SerializeField] private MertcanGameOverScreen gameOverScreen;
+    [SerializeField] private MertcanPauseMenu pauseMenu;
     private Rigidbody body;
     private bool levelCompleted;
     private bool gameOver;
@@ -61,6 +62,7 @@ public class MertcanLevelCompletion : MonoBehaviour
 
     private void StopPlayerAndCamera()
     {
+        if (pauseMenu != null) pauseMenu.SetBlocked(true);
         player.StopForCompletion();
         if (followCamera != null) followCamera.enabled = false;
         Cursor.lockState = CursorLockMode.None;

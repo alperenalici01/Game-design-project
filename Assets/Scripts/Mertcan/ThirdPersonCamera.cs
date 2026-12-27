@@ -27,6 +27,7 @@ public class ThirdPersonCamera : MonoBehaviour
     private float currentDistance;
     private bool orbiting;
     private bool waitForRelease;
+    private bool paused;
 
     private void OnEnable()
     {
@@ -51,6 +52,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Update()
     {
+        if (paused) return;
         Mouse mouse = Mouse.current;
         if (!Application.isFocused || mouse == null)
         {
@@ -88,7 +90,16 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (target != null) UpdateCamera();
+        if (!paused && target != null) UpdateCamera();
+    }
+
+    // Bileşeni kapatmadan beklet: devam ederken OnEnable görüş açısını sıfırlamasın.
+    public void SetPaused(bool value)
+    {
+        paused = value;
+        if (!value) return;
+        ReleaseMouse();
+        waitForRelease = true;
     }
 
     private bool IsObstacle(Collider candidate)
