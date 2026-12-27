@@ -94,9 +94,10 @@ public static class BuildAlperenScene
         PressAnyKeyToStart startScreen = managerObject.AddComponent<PressAnyKeyToStart>();
         SetBool(startScreen, "showOnlyOnce", true);   // only when the game first opens
         PauseMenu pauseMenu = managerObject.AddComponent<PauseMenu>();
+        BackToMainMenu backToMenu = managerObject.AddComponent<BackToMainMenu>();
 
         int coinCount = coins.GetComponentsInChildren<CoinPickup>(true).Length;
-        CreateUserInterface(manager, startScreen, pauseMenu, coinCount);
+        CreateUserInterface(manager, startScreen, pauseMenu, backToMenu, coinCount);
 
         SerializedObject managerData = new SerializedObject(manager);
         managerData.FindProperty("player").objectReferenceValue = playerBody;
@@ -1068,7 +1069,7 @@ public static class BuildAlperenScene
 
     // ------------------------------------------------------------------ screen UI
 
-    private static void CreateUserInterface(LevelManager manager, PressAnyKeyToStart startScreen, PauseMenu pauseMenu, int coinCount)
+    private static void CreateUserInterface(LevelManager manager, PressAnyKeyToStart startScreen, PauseMenu pauseMenu, BackToMainMenu backToMenu, int coinCount)
     {
         GameObject canvasObject = new GameObject("UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasObject.GetComponent<Canvas>();
@@ -1106,6 +1107,8 @@ public static class BuildAlperenScene
             new Vector2(0.1f, 0.55f), new Vector2(0.9f, 0.75f), Vector2.zero, Vector2.zero);
         Button resume = UIButton("Resume Button", pausePanel.transform, "DEVAM ET", new Vector2(0.5f, 0.4f));
         UnityEventTools.AddPersistentListener(resume.onClick, new UnityAction(pauseMenu.Resume));
+        Button pauseToMenu = UIButton("Main Menu Button", pausePanel.transform, "ANA MENU", new Vector2(0.5f, 0.27f));
+        UnityEventTools.AddPersistentListener(pauseToMenu.onClick, new UnityAction(backToMenu.GoToMenu));
         pausePanel.SetActive(false);
         SetReference(pauseMenu, "pausePanel", pausePanel);
 
@@ -1116,6 +1119,8 @@ public static class BuildAlperenScene
             new Vector2(0.1f, 0.42f), new Vector2(0.9f, 0.85f), Vector2.zero, Vector2.zero);
         Button again = UIButton("Play Again Button", endPanel.transform, "TEKRAR OYNA", new Vector2(0.5f, 0.28f));
         UnityEventTools.AddPersistentListener(again.onClick, new UnityAction(endScreen.PlayAgain));
+        Button endToMenu = UIButton("Main Menu Button", endPanel.transform, "ANA MENU", new Vector2(0.5f, 0.15f));
+        UnityEventTools.AddPersistentListener(endToMenu.onClick, new UnityAction(backToMenu.GoToMenu));
         SetReference(endScreen, "resultText", result);
         endPanel.SetActive(false);
 
@@ -1232,7 +1237,7 @@ public static class BuildAlperenScene
     {
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         GameObject player = GameObject.Find("Player");
-        LevelManager manager = Object.FindFirstObjectByType<LevelManager>();
+        LevelManager manager = Object.FindAnyObjectByType<LevelManager>();
         Transform coinGroup = GameObject.Find("Coins")?.transform;
         Transform enemyGroup = GameObject.Find("Enemies")?.transform;
         if (!scene.IsValid() || player == null || manager == null || coinGroup == null || enemyGroup == null)
@@ -1255,16 +1260,16 @@ public static class BuildAlperenScene
         Require(player.GetComponent<AlperenPlatformCarry>() != null, "The player cannot ride moving platforms.");
         Require(coinGroup.GetComponentsInChildren<CoinPickup>(true).Length >= 30, "The course needs at least 30 coins.");
         Require(enemyGroup.GetComponentsInChildren<StompableEnemy>(true).Length >= 3, "The course needs its turtles and crab.");
-        Require(Object.FindObjectsByType<AlperenCheckpoint>(FindObjectsSortMode.None).Length >= 8, "Checkpoints are missing.");
-        Require(Object.FindObjectsByType<MertcanShuttlePlatform>(FindObjectsSortMode.None).Length == 3, "Moving platforms are missing.");
-        Require(Object.FindObjectsByType<MertcanCollapsingPlatform>(FindObjectsSortMode.None).Length == 4, "Collapsing tiles are missing.");
-        Require(Object.FindObjectsByType<MertcanRollingBall>(FindObjectsSortMode.None).Length == 2, "Rolling boulders are missing.");
-        Require(Object.FindObjectsByType<AlperenSpinner>(FindObjectsSortMode.None).Length == 2, "Rotating discs are missing.");
-        Require(Object.FindFirstObjectByType<MertcanRotatingArm>() != null, "The sweeping arm is missing.");
-        Require(Object.FindFirstObjectByType<JumpPad>() != null, "The jump pad is missing.");
-        Require(Object.FindFirstObjectByType<Slippery>() != null, "The ice slide is missing.");
-        Require(Object.FindFirstObjectByType<LevelExit>() != null, "The level exit is missing.");
-        Require(Object.FindFirstObjectByType<AlperenOrbitCamera>() != null, "The mouse camera is missing.");
+        Require(Object.FindObjectsByType<AlperenCheckpoint>().Length >= 8, "Checkpoints are missing.");
+        Require(Object.FindObjectsByType<MertcanShuttlePlatform>().Length == 3, "Moving platforms are missing.");
+        Require(Object.FindObjectsByType<MertcanCollapsingPlatform>().Length == 4, "Collapsing tiles are missing.");
+        Require(Object.FindObjectsByType<MertcanRollingBall>().Length == 2, "Rolling boulders are missing.");
+        Require(Object.FindObjectsByType<AlperenSpinner>().Length == 2, "Rotating discs are missing.");
+        Require(Object.FindAnyObjectByType<MertcanRotatingArm>() != null, "The sweeping arm is missing.");
+        Require(Object.FindAnyObjectByType<JumpPad>() != null, "The jump pad is missing.");
+        Require(Object.FindAnyObjectByType<Slippery>() != null, "The ice slide is missing.");
+        Require(Object.FindAnyObjectByType<LevelExit>() != null, "The level exit is missing.");
+        Require(Object.FindAnyObjectByType<AlperenOrbitCamera>() != null, "The mouse camera is missing.");
         GameObject fall = GameObject.Find("Fall Reset");
         Require(fall != null && fall.GetComponent<KillZone>() != null && fall.GetComponent<BoxCollider>().isTrigger, "The fall reset is missing.");
 
@@ -1283,7 +1288,9 @@ public static class BuildAlperenScene
     {
         List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
         scenes.RemoveAll(scene => scene.path == ScenePath);
-        scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+        // first level: right after the main menu, if there is one
+        int first = scenes.Count > 0 && scenes[0].path == BuildMainMenuScene.ScenePath ? 1 : 0;
+        scenes.Insert(first, new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 

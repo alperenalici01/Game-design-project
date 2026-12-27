@@ -142,6 +142,9 @@ public class LevelManager : MonoBehaviour
         int score = coins * pointsPerCoin;
         if (reachedFlag) score += Mathf.CeilToInt(timeLeft);
 
+        // the main menu's save slot moves on to the next level
+        if (reachedFlag) SaveSystem.LevelCompleted(score);
+
         endScreen.Show(message, coins, allCoins.Length, score);
     }
 
