@@ -23,6 +23,9 @@ MonoBehaviour:
   m_OverrideGlobalSceneList: 1
   m_Scenes:
   - m_enabled: 1
+    m_path: Assets/Scenes/MainMenu.unity
+    m_guid: 07f66356ac4324c40a40ceffc3a1da91
+  - m_enabled: 1
     m_path: Assets/Scenes/alperen scene.unity
     m_guid: 2e2ae60b182fec3418acc11a2e98868d
   - m_enabled: 1

@@ -30,9 +30,6 @@ EditorBuildSettings:
     path: Assets/Scenes/MeteScene.unity
     guid: 45ac8949dcd6ee941889928763ca66bd
   - enabled: 1
-    path: "Assets/Scenes/Yi\u011FitAhmet_Scene.unity"
-    guid: 3bb97b60b1ef86b4488d22154cdd1943
-  - enabled: 1
     path: Assets/Scenes/Mertcan.unity
     guid: fe5fc0715998b344191c4b42852aa37d
   m_configObjects:
